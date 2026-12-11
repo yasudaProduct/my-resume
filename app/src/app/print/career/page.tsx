@@ -9,7 +9,7 @@ export default async function PrintCareerPage() {
     return <div className="print-error">データが取得できませんでした</div>;
   }
 
-  const { entries, skills } = data;
+  const { entries, skills, personalProjects } = data;
 
   // Group skills by category
   const skillsByCategory = skills.reduce<Record<string, SkillEntry[]>>(
@@ -152,6 +152,72 @@ export default async function PrintCareerPage() {
           )}
         </section>
       ))}
+
+      {/* Personal projects */}
+      {personalProjects.length > 0 && (
+        <section className="print-career-section print-page-break">
+          <h3 className="print-career-section-title">個人開発</h3>
+          {personalProjects.map((project, pi) => (
+            <div key={pi} className="print-project">
+              <h4 className="print-project-name">{project.name}</h4>
+              {project.summary && (
+                <div className="print-project-detail">
+                  <span className="print-project-detail-value">
+                    {project.summary}
+                  </span>
+                </div>
+              )}
+              <div className="print-project-info">
+                {project.period && (
+                  <div className="print-career-info-item">
+                    <span className="print-career-info-label">期間：</span>
+                    <span className="print-career-info-value">
+                      {project.period}
+                    </span>
+                  </div>
+                )}
+                {project.serviceUrl && (
+                  <div className="print-career-info-item">
+                    <span className="print-career-info-label">URL：</span>
+                    <span className="print-career-info-value">
+                      {project.serviceUrl}
+                    </span>
+                  </div>
+                )}
+                {project.repositoryUrl && (
+                  <div
+                    className="print-career-info-item"
+                    style={{ gridColumn: "1 / -1" }}
+                  >
+                    <span className="print-career-info-label">
+                      リポジトリ：
+                    </span>
+                    <span className="print-career-info-value">
+                      {project.repositoryUrl}
+                    </span>
+                  </div>
+                )}
+              </div>
+              {project.technologies && (
+                <div className="print-project-detail">
+                  <span className="print-project-detail-label">使用技術：</span>
+                  <span className="print-project-detail-value">
+                    {project.technologies}
+                  </span>
+                </div>
+              )}
+              {project.highlights && (
+                <div className="print-project-detail">
+                  <span className="print-project-detail-label">取り組み：</span>
+                  <span className="print-project-detail-value">
+                    {project.highlights}
+                  </span>
+                </div>
+              )}
+            </div>
+          ))}
+        </section>
+      )}
 
       {/* Skills */}
       {skills.length > 0 && (
