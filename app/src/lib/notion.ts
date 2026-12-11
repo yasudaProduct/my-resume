@@ -34,6 +34,15 @@ function getDateValue(page: PageObjectResponse, name: string): string {
   return end ? `${start}〜${end}` : start;
 }
 
+/** 終了日がなければ継続中として "YYYY年M月〜" を返す（個人開発用） */
+function getOngoingDateValue(page: PageObjectResponse, name: string): string {
+  const prop = page.properties[name];
+  if (!prop || prop.type !== "date" || !prop.date) return "";
+  const start = formatDateJa(prop.date.start);
+  const end = prop.date.end ? formatDateJa(prop.date.end) : "";
+  return `${start}〜${end}`;
+}
+
 function getCheckboxValue(page: PageObjectResponse, name: string): boolean {
   const prop = page.properties[name];
   if (!prop || prop.type !== "checkbox") return false;
@@ -59,6 +68,8 @@ function getPropertyValue(page: PageObjectResponse, name: string): string {
       return prop.date?.start ?? "";
     case "select":
       return prop.select?.name ?? "";
+    case "url":
+      return prop.url ?? "";
     default:
       return "";
   }
@@ -186,9 +197,22 @@ export interface CareerEntry {
   projects: ProjectEntry[];
 }
 
+export interface PersonalProjectEntry {
+  name: string;
+  summary: string;
+  period: string;
+  technologies: string;
+  highlights: string;
+  serviceUrl: string;
+  repositoryUrl: string;
+  order: number;
+}
+
 export interface CareerData {
   entries: CareerEntry[];
   skills: SkillEntry[];
+  /** 個人開発。欄ごと非表示のとき、または DB 未設定のときは空配列 */
+  personalProjects: PersonalProjectEntry[];
 }
 
 // --- Resume ---
@@ -332,5 +356,31 @@ export async function fetchCareer(): Promise<CareerData | null> {
     }
   }
 
-  return { entries, skills };
+  // Fetch personal projects
+  // 職務経歴書 DB のいずれかの行で「個人開発を非表示」にチェックがあれば欄ごと出さない
+  const hidePersonalSection = careerPages.some((page) =>
+    getCheckboxValue(page, "個人開発を非表示")
+  );
+  const personalProjects: PersonalProjectEntry[] = [];
+  const personalDbId = process.env.NOTION_PERSONAL_PROJECT_DB_ID;
+  if (personalDbId && !hidePersonalSection) {
+    const personalPages = await queryDatabase(personalDbId, [
+      { property: "並び順", direction: "ascending" },
+    ]);
+    for (const p of personalPages) {
+      if (getCheckboxValue(p, "非表示")) continue;
+      personalProjects.push({
+        name: getPropertyValue(p, "プロジェクト名"),
+        summary: getPropertyValue(p, "概要"),
+        period: getOngoingDateValue(p, "期間"),
+        technologies: getPropertyValue(p, "使用技術"),
+        highlights: getPropertyValue(p, "取り組み"),
+        serviceUrl: getPropertyValue(p, "サービスURL"),
+        repositoryUrl: getPropertyValue(p, "リポジトリ"),
+        order: Number(getPropertyValue(p, "並び順")) || 0,
+      });
+    }
+  }
+
+  return { entries, skills, personalProjects };
 }

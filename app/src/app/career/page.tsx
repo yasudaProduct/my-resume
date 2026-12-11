@@ -1,5 +1,9 @@
 import { fetchCareer } from "@/lib/notion";
-import type { ProjectEntry, SkillEntry } from "@/lib/notion";
+import type {
+  PersonalProjectEntry,
+  ProjectEntry,
+  SkillEntry,
+} from "@/lib/notion";
 
 export default async function CareerPage() {
   const data = await fetchCareer();
@@ -16,7 +20,7 @@ export default async function CareerPage() {
     );
   }
 
-  const { entries, skills } = data;
+  const { entries, skills, personalProjects } = data;
 
   // Group skills by category
   const skillsByCategory = skills.reduce<Record<string, SkillEntry[]>>(
@@ -78,6 +82,20 @@ export default async function CareerPage() {
           </section>
         ))}
 
+        {/* Personal projects */}
+        {personalProjects.length > 0 && (
+          <section className="print-break">
+            <h2 className="text-xl font-bold mb-3 pb-1 border-b border-gray-300">
+              個人開発
+            </h2>
+            <div className="space-y-4">
+              {personalProjects.map((project, pi) => (
+                <PersonalProjectCard key={pi} project={project} />
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* Skills */}
         {skills.length > 0 && (
           <section className="print-break">
@@ -121,6 +139,58 @@ function InfoItem({
     <div className={span ? "sm:col-span-2" : undefined}>
       <span className="text-gray-500">{label}：</span>
       {value}
+    </div>
+  );
+}
+
+function PersonalProjectCard({ project }: { project: PersonalProjectEntry }) {
+  return (
+    <div className="border border-gray-200 rounded-lg p-4">
+      <h4 className="font-semibold mb-1">{project.name}</h4>
+      {project.summary && (
+        <p className="text-sm text-gray-700 mb-2">{project.summary}</p>
+      )}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-sm mb-2">
+        <InfoItem label="期間" value={project.period} />
+        {project.serviceUrl && (
+          <div>
+            <span className="text-gray-500">URL：</span>
+            <a
+              href={project.serviceUrl}
+              className="text-blue-600 underline break-all"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {project.serviceUrl}
+            </a>
+          </div>
+        )}
+        {project.repositoryUrl && (
+          <div className="sm:col-span-2">
+            <span className="text-gray-500">リポジトリ：</span>
+            <a
+              href={project.repositoryUrl}
+              className="text-blue-600 underline break-all"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {project.repositoryUrl}
+            </a>
+          </div>
+        )}
+      </div>
+      {project.technologies && (
+        <div className="text-sm mb-1">
+          <span className="text-gray-500 font-medium">使用技術：</span>
+          <span>{project.technologies}</span>
+        </div>
+      )}
+      {project.highlights && (
+        <div className="text-sm">
+          <span className="text-gray-500 font-medium">取り組み：</span>
+          <span className="whitespace-pre-wrap">{project.highlights}</span>
+        </div>
+      )}
     </div>
   );
 }
