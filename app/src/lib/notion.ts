@@ -34,7 +34,7 @@ function getDateValue(page: PageObjectResponse, name: string): string {
   return end ? `${start}〜${end}` : start;
 }
 
-/** 終了日がなければ継続中として "YYYY年M月〜" を返す（個人開発用） */
+/** 終了日がなければ継続中として "YYYY年M月〜" を返す（在籍期間・プロジェクト期間・個人開発用） */
 function getOngoingDateValue(page: PageObjectResponse, name: string): string {
   const prop = page.properties[name];
   if (!prop || prop.type !== "date" || !prop.date) return "";
@@ -312,7 +312,7 @@ export async function fetchCareer(): Promise<CareerData | null> {
       allProjects.push({
         name: getPropertyValue(p, "プロジェクト名"),
         company: getPropertyValue(p, "会社名"),
-        period: getDateValue(p, "期間"),
+        period: getOngoingDateValue(p, "期間"),
         teamSize: getPropertyValue(p, "チーム規模"),
         role: getPropertyValue(p, "役割"),
         responsibilities: getPropertyValue(p, "担当業務"),
@@ -329,7 +329,7 @@ export async function fetchCareer(): Promise<CareerData | null> {
     const company = getPropertyValue(page, "会社名");
     return {
       company,
-      period: getDateValue(page, "在籍期間"),
+      period: getOngoingDateValue(page, "在籍期間"),
       employmentType: getPropertyValue(page, "雇用形態"),
       position: getPropertyValue(page, "役職"),
       businessDescription: getPropertyValue(page, "事業内容"),
