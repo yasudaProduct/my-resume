@@ -187,8 +187,8 @@ function PersonalProjectCard({ project }: { project: PersonalProjectEntry }) {
       )}
       {project.highlights && (
         <div className="text-sm">
-          <span className="text-gray-500 font-medium">取り組み：</span>
-          <span className="whitespace-pre-wrap">{project.highlights}</span>
+          <div className="text-gray-500 font-medium">取り組み：</div>
+          <div className="whitespace-pre-wrap pl-2">{project.highlights}</div>
         </div>
       )}
     </div>

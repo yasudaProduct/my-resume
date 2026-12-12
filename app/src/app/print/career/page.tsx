@@ -155,7 +155,7 @@ export default async function PrintCareerPage() {
 
       {/* Personal projects */}
       {personalProjects.length > 0 && (
-        <section className="print-career-section print-page-break">
+        <section className="print-career-section">
           <h3 className="print-career-section-title">個人開発</h3>
           {personalProjects.map((project, pi) => (
             <div key={pi} className="print-project">
@@ -208,10 +208,13 @@ export default async function PrintCareerPage() {
               )}
               {project.highlights && (
                 <div className="print-project-detail">
-                  <span className="print-project-detail-label">取り組み：</span>
-                  <span className="print-project-detail-value">
+                  <div className="print-project-detail-label">取り組み：</div>
+                  <div
+                    className="print-project-detail-value"
+                    style={{ paddingLeft: "2mm" }}
+                  >
                     {project.highlights}
-                  </span>
+                  </div>
                 </div>
               )}
             </div>
@@ -221,7 +224,10 @@ export default async function PrintCareerPage() {
 
       {/* Skills */}
       {skills.length > 0 && (
-        <section className="print-career-section print-page-break">
+        <section
+          className="print-career-section"
+          style={{ pageBreakInside: "avoid" }}
+        >
           <h3 className="print-career-section-title">使用技術・スキル</h3>
           <table className="print-skills-table">
             <tbody>
